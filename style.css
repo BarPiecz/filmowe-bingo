@@ -80,8 +80,8 @@ input::placeholder{color:#b98a8c}
 .hint{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600}
 
 /* turniej */
-.hero{display:flex;flex-direction:column-reverse;background:#b51f33}
-.hero>svg{display:block;width:100%;height:230px}
+.hero{display:flex;flex-direction:column-reverse;overflow:hidden;background:linear-gradient(#b51f33 20%,#ff7a3c 90%)}
+.hero>svg{display:block;align-self:center;flex:none;width:460px;height:230px;overflow:visible}
 .hero .wrap{width:100%;margin:0 auto;padding-block:16px 8px}
 .hero h1{color:#fff;font-size:clamp(29px,6vw,56px)}
 .rank{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:8px}
@@ -179,5 +179,5 @@ dialog .btn{flex:1 1 130px}
   .wall{grid-template-columns:repeat(4,minmax(0,1fr))}
   .film{aspect-ratio:1}
   .film>svg{width:75%}
-  .hero>svg{height:270px}
+  .hero>svg{width:540px;height:270px}
 }

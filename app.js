@@ -115,16 +115,14 @@ const MOTIFS = [
 ];
 const POSTERS = [['#ffcf33', '#3a0f1d'], ['#35d0c3', '#0b2f35'], ['#e23b2e', '#fff1e6'], ['#ff86b8', '#44102a'], ['#f4e3cf', '#7a1626'], ['#6b2bd0', '#fff1e6'], ['#ff9a4d', '#41140a'], ['#0f6f7a', '#fff1e6']];
 
-const HERO = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b51f33"/><stop offset="1" stop-color="#ff7a3c"/></linearGradient></defs>
-<path fill="url(#sky)" d="M0 0h800v400H0z"/>
+const HERO = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <g transform="translate(400 262)"><g transform="scale(4.6) translate(-50 -50)" fill="#ff9a3d">${BURST}</g><g transform="rotate(20) scale(3.300) translate(-50 -50)" fill="#ffcf33">${BURST}</g><g transform="rotate(-8) scale(2) translate(-50 -50)" fill="#fff4c9">${BURST}</g></g>
-<path fill="#7d1830" d="M0 300h60v-50h50v30h40v-70h44v90h60v30h292v-60h50v-60h46v80h40v-40h60v60h58v90H0z"/>
-<path fill="#4a1020" d="M0 340h230l40-14h260l50 14h220v60H0z"/>
+<path fill="#7d1830" d="M-2000 390v-60h1700v-60h70v40h60v-80h50v50h120v20h60v-50h50v30h40v-70h44v90h60v30h292v-60h50v-60h46v80h40v-40h60v60h58v-50h60v70h50v-100h60v70h90v40h1700v60z"/>
+<path fill="#4a1020" d="M-2000 340h2230l40-14h260l50 14h2220v60h-4800z"/>
 <g fill="#1d060f"><path id="h" d="M334 210c0-13 8-21 18-21s18 8 18 21c0 9-4 16-9 19v6c16 3 25 9 27 24l8 52-10 4-13-41-4 38 7 88h-19l-9-70-12 70h-20l10-88-3-38-14 37-10-5 10-48c3-15 12-20 28-23v-6c-3-3-3-10-3-19z"/>
 <path d="M418 226c0-12 7-19 17-19 11 0 18 8 18 20 0 8-3 14-8 17v5c18 2 29 8 33 24l24 14-6 10-31-13-4 24 9 92h-20l-13-72-10 72h-20l7-92-2-24-9 30-10-3 6-38c3-14 11-20 25-23v-6c-4-3-6-9-6-18z"/>
 <path d="M496 288l34-9 2 7-12 4 3 12-8 2-4-11-13 4z"/></g>
-<path fill="#1d060f" d="M0 384h800v16H0z"/></svg>`;
+<path fill="#1d060f" d="M-2000 384h4800v16h-4800z"/></svg>`;
 
 /* ---------- widoki ---------- */
 function viewPlay() {
