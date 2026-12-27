@@ -1,5 +1,5 @@
-import * as G from './game.js';
-import * as Y from './sync.js';
+import * as G from './game.js?v=2';
+import * as Y from './sync.js?v=2';
 import qrcode from './vendor/qrcode.js';
 
 const $ = s => document.querySelector(s);
@@ -77,8 +77,9 @@ function receive(other) {
 /** Kto dołączył w trakcie filmu, dostaje planszę od razu. */
 function dealMe() {
   const p = me(), g = live();
-  if (!p || !g || g.boards[p.id] || S.tropes.length < G.needed(g.size)) return;
-  g.boards[p.id] = G.drawBoard(S.tropes, g.size);
+  const pool = G.poolFor(S, movie(S.active), g);
+  if (!p || !g || g.boards[p.id] || pool.length < G.needed(g.size)) return;
+  g.boards[p.id] = G.drawBoard(pool, g.size);
   save();
 }
 
@@ -306,6 +307,7 @@ function startDialog(m) {
   open(`<form data-submit="start" data-id="${esc(m.id)}"><h2>${esc(m.title)}</h2>
     ${L.room ? '' : S.players.map((p, i) => `<label>Gracz ${i + 1}<input name="n-${esc(p.id)}" value="${esc(p.name)}" maxlength="16" placeholder="Ksywka" autocomplete="off"></label>`).join('')}
     <fieldset class="seg"><legend>Wielkość planszy</legend>${G.SIZES.map(n => `<label>${n} × ${n}<input type="radio" name="size" value="${n}" ${n === S.size ? 'checked' : ''}></label>`).join('')}</fieldset>
+    ${G.specialTropes(m) ? '<label class="check"><input type="checkbox" name="special" checked>Hasła przygotowane pod ten film</label>' : ''}
     <div class="row"><button type="button" class="btn ghost" data-act="close">Anuluj</button><button class="btn main">Losuj plansze</button></div></form>`);
 }
 function filmDialog(m) {
@@ -398,8 +400,9 @@ const ACT = {
   edit: () => { editing = !editing; render(); },
   redraw: () => ask(L.room ? 'Wylosować planszę od nowa?' : 'Wylosować plansze od nowa?', L.room ? 'Znikną Twoje zaznaczenia i zmienione hasła w tym filmie.' : 'Znikną zaznaczenia i zmienione hasła wszystkich graczy w tym filmie.', 'Losuj', () => {
     const g = S.games[current()];
-    if (S.tropes.length < G.needed(g.size)) return tooFew(g.size);
-    undoable('Nowe plansze wylosowane', () => { for (const p of inGame(g).filter(canPlay)) g.boards[p.id] = G.drawBoard(S.tropes, g.size); });
+    const pool = G.poolFor(S, movie(current()), g);
+    if (pool.length < G.needed(g.size)) return tooFew(g.size);
+    undoable('Nowe plansze wylosowane', () => { for (const p of inGame(g).filter(canPlay)) g.boards[p.id] = G.drawBoard(pool, g.size); });
   }),
   finish: () => {
     const id = current();
@@ -422,7 +425,7 @@ const ACT = {
   },
   'cell-rand': d => {
     const used = new Set(S.games[current()].boards[d.p].map(c => c.text));
-    const free = S.tropes.filter(t => !used.has(t.text) && t.text !== $('#celltext').value);
+    const free = G.poolFor(S, movie(current()), S.games[current()]).filter(t => !used.has(t.text) && t.text !== $('#celltext').value);
     if (free.length) $('#celltext').value = G.shuffle(free)[0].text;
     else toast('Wszystkie hasła z puli są już na tej planszy.');
   },
@@ -496,8 +499,10 @@ const SUBMIT = {
     if (!L.room) for (const p of S.players) p.name = f.get('n-' + p.id)?.trim() ?? p.name;
     S.size = size;
     dlg.close();
-    if (S.tropes.length < G.needed(size)) { commit(); return tooFew(size); }
-    S.games[d.id] = { size, done: false, boards: Object.fromEntries(S.players.map(p => [p.id, G.drawBoard(S.tropes, size)])) };
+    const special = G.specialTropes(movie(d.id)) ? !!f.get('special') : undefined;
+    const pool = G.poolFor(S, movie(d.id), { special });
+    if (pool.length < G.needed(size)) { commit(); return tooFew(size); }
+    S.games[d.id] = { size, done: false, special, boards: Object.fromEntries(S.players.map(p => [p.id, G.drawBoard(pool, size)])) };
     S.active = d.id; shown = tab = null; editing = false;
     save(); go('gra');
   },

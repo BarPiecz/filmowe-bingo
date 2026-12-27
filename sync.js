@@ -5,7 +5,7 @@
 // Każdy telefon trzyma całość u siebie i wysyła ją zaszyfrowaną do publicznych brokerów MQTT.
 // Klucz szyfru jest tylko w linku do pokoju, a brokery widzą wyłącznie szyfrogram.
 
-import { normalize, DEFAULT_RULES } from './game.js';
+import { normalize, DEFAULT_RULES } from './game.js?v=2';
 
 /* ---------- stan <-> dokument ---------- */
 export function flatten(s) {
@@ -15,7 +15,7 @@ export function flatten(s) {
   for (const t of s.tropes) f['t/' + t.id] = { text: t.text, o: t.o };
   for (const m of s.movies) f['m/' + m.id] = { title: m.title, year: m.year, o: m.o };
   for (const [m, g] of Object.entries(s.games)) {
-    f['g/' + m] = { size: g.size, done: g.done };
+    f['g/' + m] = { size: g.size, done: g.done, special: g.special }; // undefined znika w JSON-ie
     for (const [p, cells] of Object.entries(g.boards)) f[`b/${m}/${p}`] = cells.map(c => ({ ...c })); // kopia, inaczej record() nie zobaczy zmian
   }
   return f;
@@ -30,7 +30,7 @@ export function unflatten(f) {
     const [k, a, b] = key.split('/');
     if (lists[k]) lists[k].push({ ...v, id: a });
     else if (k === 'r') s.rules[a] = v;
-    else if (k === 'g') s.games[a] = { size: v.size, done: v.done, boards: {} };
+    else if (k === 'g') s.games[a] = { size: v.size, done: v.done, special: v.special, boards: {} };
     else if (k === 'b') boards.push([a, b, v]);
   }
   for (const [m, p, cells] of boards) if (s.games[m]) s.games[m].boards[p] = cells;

@@ -23,6 +23,27 @@ const TROPES = [
   'Drugi, większy zły', 'Kłótnia rodzinna w trakcie akcji',
 ];
 
+/** Zestawy haseł pod konkretny film, bez zdradzania fabuły. */
+const SPECIAL = [
+  { title: /sojusznicy|heads of state/i, tropes: [
+    'Prezydent i premier się kłócą', 'Żart z herbaty lub Brytyjczyków', 'Żart z Amerykanów', 'Prezydent popisuje się mięśniami',
+    'Nawiązanie do aktorskiej kariery', 'Premier przewraca oczami', '„Panie prezydencie!”', 'Ktoś mówi „NATO”',
+    'Konferencja prasowa idzie źle', 'Ochroniarz obrywa', 'Samolot w tarapatach', 'Skok z samolotu',
+    'Garnitur w strzępach', 'Prezydent sam rzuca się do walki', 'Premier strzela lepiej, niż wypada', 'Filmowa sztuczka nie działa naprawdę',
+    'Filmowa sztuczka jednak działa', 'Słabe przebranie', 'Ktoś ich rozpoznaje', 'Ktoś ich nie rozpoznaje',
+    'Pościg po europejskim mieście', 'Rozwalona limuzyna', 'Napis z nazwą miasta lub kraju', 'Zły ze wschodnim akcentem',
+    'Agentka ratuje sytuację', 'Ekran z mapą i czerwonymi kropkami', 'Haker włamuje się do rządu', 'Ktoś z rządu wygląda podejrzanie',
+    'Wiadomości w telewizji', 'Flaga w kadrze', 'Przemowa o przyjaźni', 'Kłótnia w trakcie strzelaniny',
+    'Bronią zostaje byle co', 'Granat lub bazooka', 'Szczery moment o rodzinie', 'Stary hit w scenie akcji',
+    'Lokalsi pomagają bohaterom', 'Zwierzę przeszkadza w akcji', 'Wybuch za plecami bohaterów', 'Uścisk dłoni lub żółwik',
+    'Tekst jak z plakatu filmu akcji', 'Ktoś prosi o selfie lub autograf',
+  ] },
+];
+export const specialTropes = movie => SPECIAL.find(s => s.title.test(movie?.title ?? ''))?.tropes.map(text => ({ id: text, text })) ?? null;
+
+/** Pula do losowania w danym filmie: jego własny zestaw, chyba że przy starcie wybrano wspólną pulę. */
+export const poolFor = (state, movie, game) => (game?.special !== false && specialTropes(movie)) || state.tropes;
+
 const MOVIES = [
   ['Bullet Train', 2022], ['Kaskader', 2024], ['Dungeons & Dragons: Złodziejski honor', 2023],
   ['Deadpool & Wolverine', 2024], ['Nowokaina', 2025], ['Sojusznicy', 2025], ['Ekipa wyburzeniowa', 2026],
@@ -42,7 +63,7 @@ export function newState(names = ['', '']) {
     movies: MOVIES.map(([title, year], o) => ({ id: uid(), title, year: String(year), o })),
     size: 4,
     rules: { ...DEFAULT_RULES },
-    games: {},     // movieId -> { size, done, boards: { playerId: [{ text, at }] } }; at = czas zaznaczenia lub 0
+    games: {},     // movieId -> { size, done, special?, boards: { playerId: [{ text, at }] } }; at = czas zaznaczenia lub 0
     active: null,  // movieId otwartej rozgrywki
   };
 }
@@ -152,7 +173,7 @@ export function normalize(raw) {
       if (Array.isArray(b) && b.length === g.size ** 2)
         boards[p.id] = b.map(c => ({ text: str(c?.text, 80), at: Number.isFinite(c?.at) ? c.at : 0, ...(c?.free ? { free: true } : {}) }));
     }
-    s.games[m.id] = { size: g.size, done: !!g.done, boards };
+    s.games[m.id] = { size: g.size, done: !!g.done, ...(typeof g.special === 'boolean' ? { special: g.special } : {}), boards };
   }
   if (s.games[raw.active]) s.active = raw.active;
   return s;

@@ -53,3 +53,12 @@ test('normalize: zapis wraca bez zmian, śmieci są odrzucane', () => {
   assert.throws(() => G.normalize({ foo: 1 }));
   assert.throws(() => G.normalize(null));
 });
+
+test('film z własnym zestawem losuje z niego, chyba że wybrano wspólną pulę', () => {
+  const s = G.newState(), m = s.movies.find(x => x.title === 'Sojusznicy'), set = G.specialTropes(m);
+  assert.ok(set.length >= G.needed(5));
+  assert.equal(new Set(set.map(t => t.text)).size, set.length);
+  assert.deepEqual(G.poolFor(s, m, {}), set);
+  assert.equal(G.poolFor(s, m, { special: false }), s.tropes);
+  assert.equal(G.poolFor(s, s.movies[0], {}), s.tropes);
+});
