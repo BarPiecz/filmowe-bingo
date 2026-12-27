@@ -113,9 +113,12 @@ export async function connect({ room, dev, getDoc, onDoc, onStatus, brokers = BR
 
   async function publish(only, hello) {
     const doc = getDoc();
-    if (closed || !Object.keys(doc).length) return;
+    // Pusty dokument też wysyłamy przy powitaniu: nie każdy broker pamięta wiadomości,
+    // więc nowy telefon musi poprosić pozostałych o stan gry.
+    const empty = !Object.keys(doc).length;
+    if (closed || (empty && !hello)) return;
     const msg = await seal(key, { hello: !!hello, doc });
-    for (const c of only ? [only] : clients) if (c.connected) c.publish(`${topic}/${dev}`, msg, { retain: true, qos: 1 });
+    for (const c of only ? [only] : clients) if (c.connected) c.publish(`${topic}/${dev}`, msg, { retain: !empty, qos: 1 });
   }
   const send = (wait = 120) => { clearTimeout(timer); timer = setTimeout(publish, wait); };
 
