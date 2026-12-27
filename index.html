@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Bingo filmowe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Bingo z tropami z komedii akcji: plansza dla każdego gracza, tablica filmów i turniej.">
+<meta name="theme-color" content="#2b0b17">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#turniej">Bingo filmowe</a>
+  <nav id="nav" aria-label="Główne">
+    <a href="#gra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>Gra</a>
+    <a href="#turniej"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v2h4v3c0 3-2 5-5 5-1 2-2 3-4 3v2h4v3H7v-3h4v-2c-2 0-3-1-4-3-3 0-5-2-5-5V5h4zm0 4H4v1c0 1 1 3 2 3zm12 0v4c1 0 2-2 2-3V7z"/></svg>Turniej</a>
+    <a href="#hasla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM3 10h18v4H3zM3 16h12v4H3z"/></svg>Hasła</a>
+    <a href="#gracze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm9 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM1 20c0-4 3-6 7-6s7 2 7 6zm16 0c0-2-.6-4-2-5.500 4-1 8 1 8 5.500z"/></svg>Gracze</a>
+  </nav>
+</header>
+<main id="main"><noscript><p>Ta gra potrzebuje włączonego JavaScriptu.</p></noscript></main>
+<dialog id="dlg"></dialog>
+<div id="boom" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
